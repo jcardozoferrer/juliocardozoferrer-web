@@ -23,16 +23,26 @@ window.JCF_MEDICION = {
   ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'].forEach(function (k) { if (q.get(k)) sstore('jcf_' + k, q.get(k)); });
   if (!sstore('jcf_landing')) sstore('jcf_landing', location.pathname);
 
+  /* Google: Consent Mode v2. Se carga siempre con consentimiento denegado:
+     sin cookies, envía señales anónimas (visitas y conversiones) que Google modela.
+     Si la persona acepta, se actualiza a "granted". */
+  var gLoaded = false;
+  var loadGoogle = function () {
+    if (gLoaded) return; gLoaded = true;
+    var tagId = C.ga4 || C.googleAds; if (!tagId) return;
+    window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
+    gtag('consent', 'default', { ad_storage: 'denied', analytics_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', wait_for_update: 500 });
+    gtag('set', 'url_passthrough', true); gtag('set', 'ads_data_redaction', true);
+    var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + tagId; document.head.appendChild(s);
+    gtag('js', new Date());
+    if (C.ga4) gtag('config', C.ga4);
+    if (C.googleAds) gtag('config', C.googleAds);
+  };
+  loadGoogle();
+
   var load = function () {
     if (loaded) return; loaded = true;
-    var tagId = C.ga4 || C.googleAds;
-    if (tagId) {
-      var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + tagId; document.head.appendChild(s);
-      window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
-      gtag('js', new Date());
-      if (C.ga4) gtag('config', C.ga4);
-      if (C.googleAds) gtag('config', C.googleAds);
-    }
+    if (window.gtag) gtag('consent', 'update', { ad_storage: 'granted', analytics_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
     if (C.metaPixel) {
       !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
       fbq('init', C.metaPixel); if (C.metaPixel2) fbq('init', C.metaPixel2); fbq('track', 'PageView');
