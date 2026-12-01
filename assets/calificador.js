@@ -29,7 +29,7 @@
     '.cq .op span{display:block;padding:10px 14px;border:1px solid rgba(15,20,36,.22);border-radius:999px;font-size:14px;font-weight:500;line-height:1.3;color:#0f1424;background:#fff;transition:background .15s,border-color .15s,color .15s}' +
     '.cq .op input:checked+span{background:#12213b;border-color:#12213b;color:#fff}' +
     '.cq .op input:focus-visible+span{outline:2px solid #4ea8de;outline-offset:2px}' +
-    '.cq .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}' +
+    '.cq .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 16px}.cq .grid label{min-width:0}' +
     '.cq .grid label{display:grid;gap:6px;font-size:13px;font-weight:600}' +
     '.cq input[type=text],.cq input[type=email],.cq input[type=tel],.cq textarea{font:400 16px inherit;width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid rgba(15,20,36,.2);border-radius:10px;background:#fff;color:#0f1424}' +
     '.cq textarea{min-height:96px;resize:vertical}.cq .full{grid-column:1/-1}' +
@@ -52,7 +52,7 @@
 
   f.innerHTML =
     (title ? '<h3 style="margin-bottom:18px">' + title.innerHTML + '</h3>' : '') +
-    '<div class="cq" id="q1"><b>¿En qué tipo de empresa trabajás?</b>' + ops('tipo_empresa', ['Multinacional o gran empresa', 'Pyme grande o mediana']) + '</div>' +
+    '<div class="cq" id="q1"><b>¿En qué tipo de empresa trabajás?</b>' + ops('tipo_empresa', ['Multinacional o gran empresa', 'Pyme o empresa familiar']) + '</div>' +
     '<div class="cq" id="q2m" hidden><b>¿Cuál es tu cargo?</b>' + ops('cargo_nivel', ['Director/a', 'Gerente', 'Jefe/a', 'Analista o coordinador/a', 'Otro']) + '</div>' +
     '<div class="cq" id="q3m" hidden><b>¿En qué área trabajás?</b>' + ops('area', Object.keys(AREAS)) + '</div>' +
     '<div class="cq" id="q2p" hidden><b>¿Cuál es tu rol en la empresa?</b>' + ops('rol_pyme', ['Soy dueño/a o socio/a', 'Tengo un cargo de decisión (gerente o director/a)', 'Otro cargo']) + '</div>' +
@@ -100,13 +100,13 @@
     var t = val('tipo_empresa'), p = checked('problemas').filter(function (x) { return x !== 'Otro'; });
     if (t === 'Multinacional o gran empresa')
       return DECISOR_MULTI.indexOf(val('cargo_nivel')) > -1 && val('area') && val('area') !== 'Otra área' && p.length > 0;
-    if (t === 'Pyme grande o mediana')
-      return /dueño|decisión/.test(val('rol_pyme')) && val('empleados') && val('empleados') !== 'Menos de 50' && p.length > 0;
+    if (t === 'Pyme o empresa familiar')
+      return /dueño|decisión/.test(val('rol_pyme')) && !!val('empleados') && p.length > 0;
     return false;
   }
 
   function update() {
-    var t = val('tipo_empresa'), multi = t === 'Multinacional o gran empresa', pyme = t === 'Pyme grande o mediana';
+    var t = val('tipo_empresa'), multi = t === 'Multinacional o gran empresa', pyme = t === 'Pyme o empresa familiar';
     show('q2m', multi); show('q3m', multi && !!val('cargo_nivel'));
     show('q2p', pyme);
     var area = val('area');
